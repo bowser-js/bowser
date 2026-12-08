@@ -110,7 +110,7 @@
     "publint": "^0.3.22",
     "regenerator-runtime": "^0.14.1",
     "sinon": "^22.0.0",
-    "terser": "^5.49.0",
+    "terser": "^5.51.3",
     "testem": "^3.20.2",
     "tsdown": "^0.22.14",
     "typescript": "^5.9.3",

@@ -114,6 +114,12 @@ test('compareVersions', (t) => {
   });
 });
 
+test('compareVersions does not throw on a version component longer than 20 characters', (t) => {
+  const long = '123456789012345678901';
+  t.notThrows(() => compareVersions(`${long}.0`, '1.0'));
+  t.is(compareVersions('1.0', '1.0'), 0);
+});
+
 test('map', (t) => {
   const result = map([1,2], (value) => value+2);
   t.is(result[0], 3);

@@ -217,7 +217,7 @@ export default class Utils {
       const _version = version + new Array(delta + 1).join('.0');
 
       // 3) "9.0" -> ["000000000"", "000000009"]
-      return Utils.map(_version.split('.'), chunk => new Array(20 - chunk.length).join('0') + chunk).reverse();
+      return Utils.map(_version.split('.'), chunk => new Array(Math.max(0, 20 - chunk.length)).join('0') + chunk).reverse();
     });
 
     // adjust precision for loose comparison

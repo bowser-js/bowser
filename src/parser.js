@@ -5,6 +5,33 @@ import enginesParsersList from './parser-engines.js';
 import Utils from './utils.js';
 
 /**
+ * Get the first descriptor whose `test` matches the parser's UA
+ * @param {Array} list descriptors
+ * @param {Parser} parser
+ * @return {Object|undefined}
+ */
+function findDescriptor(list, parser) {
+  for (let i = 0, l = list.length; i < l; i += 1) {
+    const descriptor = list[i];
+    const { test } = descriptor;
+    if (typeof test === 'function') {
+      if (descriptor.test(parser)) {
+        return descriptor;
+      }
+    } else if (Array.isArray(test)) {
+      for (let j = 0, k = test.length; j < k; j += 1) {
+        if (j in test && parser.test(test[j])) {
+          return descriptor;
+        }
+      }
+    } else {
+      throw new Error("Browser's test function is not valid");
+    }
+  }
+  return undefined;
+}
+
+/**
  * @typedef {Object} ClientHints
  * @property {Array<{brand: string, version: string}>} [brands] Array of brand objects
  * @property {boolean} [mobile] Whether the device is mobile
@@ -168,17 +195,7 @@ class Parser {
   parseBrowser() {
     this.parsedResult.browser = {};
 
-    const browserDescriptor = Utils.find(browserParsersList, (_browser) => {
-      if (typeof _browser.test === 'function') {
-        return _browser.test(this);
-      }
-
-      if (Array.isArray(_browser.test)) {
-        return _browser.test.some(condition => this.test(condition));
-      }
-
-      throw new Error("Browser's test function is not valid");
-    });
+    const browserDescriptor = findDescriptor(browserParsersList, this);
 
     if (browserDescriptor) {
       this.parsedResult.browser = browserDescriptor.describe(this.getUA(), this);
@@ -250,17 +267,7 @@ class Parser {
   parseOS() {
     this.parsedResult.os = {};
 
-    const os = Utils.find(osParsersList, (_os) => {
-      if (typeof _os.test === 'function') {
-        return _os.test(this);
-      }
-
-      if (Array.isArray(_os.test)) {
-        return _os.test.some(condition => this.test(condition));
-      }
-
-      throw new Error("Browser's test function is not valid");
-    });
+    const os = findDescriptor(osParsersList, this);
 
     if (os) {
       this.parsedResult.os = os.describe(this.getUA());
@@ -326,17 +333,7 @@ class Parser {
   parsePlatform() {
     this.parsedResult.platform = {};
 
-    const platform = Utils.find(platformParsersList, (_platform) => {
-      if (typeof _platform.test === 'function') {
-        return _platform.test(this);
-      }
-
-      if (Array.isArray(_platform.test)) {
-        return _platform.test.some(condition => this.test(condition));
-      }
-
-      throw new Error("Browser's test function is not valid");
-    });
+    const platform = findDescriptor(platformParsersList, this);
 
     if (platform) {
       this.parsedResult.platform = platform.describe(this.getUA());
@@ -377,17 +374,7 @@ class Parser {
   parseEngine() {
     this.parsedResult.engine = {};
 
-    const engine = Utils.find(enginesParsersList, (_engine) => {
-      if (typeof _engine.test === 'function') {
-        return _engine.test(this);
-      }
-
-      if (Array.isArray(_engine.test)) {
-        return _engine.test.some(condition => this.test(condition));
-      }
-
-      throw new Error("Browser's test function is not valid");
-    });
+    const engine = findDescriptor(enginesParsersList, this);
 
     if (engine) {
       this.parsedResult.engine = engine.describe(this.getUA());

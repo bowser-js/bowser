@@ -11,7 +11,7 @@ import Utils from './utils.js';
  * @return {Object|undefined}
  */
 function findDescriptor(list, parser) {
-  for (let i = 0; i < list.length; i += 1) {
+  for (let i = 0, l = list.length; i < l; i += 1) {
     const descriptor = list[i];
     const { test } = descriptor;
     if (typeof test === 'function') {
@@ -19,8 +19,8 @@ function findDescriptor(list, parser) {
         return descriptor;
       }
     } else if (Array.isArray(test)) {
-      for (let j = 0; j < test.length; j += 1) {
-        if (parser.test(test[j])) {
+      for (let j = 0, k = test.length; j < k; j += 1) {
+        if (j in test && parser.test(test[j])) {
           return descriptor;
         }
       }

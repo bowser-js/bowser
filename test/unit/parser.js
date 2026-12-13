@@ -469,3 +469,26 @@ test('Parser.getBrandVersion returns version for Vivaldi', (t) => {
   const p = new Parser(VIVALDI_UA, false, VIVALDI_HINTS);
   t.is(p.getBrandVersion('Vivaldi'), '7.1');
 });
+
+const JEEVES_HINTS = {
+  brands: [
+    { brand: 'Jeeves Browser', version: '1' },
+    { brand: 'Chromium', version: '138' },
+  ],
+  mobile: true,
+  platform: 'Android',
+};
+
+const JEEVES_UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.7204.179 Mobile Safari/537.36 JeevesBrowser/1.47';
+
+test('Parser detects Jeeves Browser from client hints brands', (t) => {
+  const p = new Parser(JEEVES_UA, false, JEEVES_HINTS);
+  t.is(p.getBrowserName(), 'Jeeves Browser');
+  t.is(p.getBrowserVersion(), '1.47');
+});
+
+test('Parser detects Jeeves Browser from the UA token without client hints', (t) => {
+  const p = new Parser(JEEVES_UA);
+  t.is(p.getBrowserName(), 'Jeeves Browser');
+  t.is(p.getBrowserVersion(), '1.47');
+});

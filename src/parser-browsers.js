@@ -461,6 +461,35 @@ const browsersList = [
       return browser;
     },
   },
+  /* Jeeves Browser */
+  {
+    // Chromium-based Android browser. Its UA carries Chrome/ and Safari/
+    // compatibility tokens before the JeevesBrowser/ product token, so
+    // this must stay above the generic Chrome and Safari descriptors.
+    // It also names itself "Jeeves Browser" in Client Hints brands.
+    test(parser) {
+      if (parser.hasBrand('Jeeves Browser')) {
+        return true;
+      }
+      return parser.test(/jeevesbrowser\//i);
+    },
+    describe(ua, parser) {
+      const browser = {
+        name: 'Jeeves Browser',
+      };
+
+      // The UA token carries the full version; the low-entropy brand
+      // list carries only the major version, so prefer the UA token.
+      const version = Utils.getFirstMatch(/jeevesbrowser\/(\d+(\.?_?\d+)+)/i, ua)
+        || (parser && parser.getBrandVersion('Jeeves Browser'));
+
+      if (version) {
+        browser.version = version;
+      }
+
+      return browser;
+    },
+  },
   {
     test: [/SamsungBrowser/i],
     describe(ua) {

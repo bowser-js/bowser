@@ -897,6 +897,32 @@
           type: "mobile"
         engine:
           name: "Blink"
+  Jeeves Browser:
+    -
+      ua: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.7204.179 Mobile Safari/537.36 JeevesBrowser/1.47"
+      spec:
+        browser:
+          name: "Jeeves Browser"
+          version: "1.47"
+        os:
+          name: "Android"
+          version: "14"
+        platform:
+          type: "mobile"
+        engine:
+          name: "Blink"
+    -
+      ua: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.7204.179 Safari/537.36 JeevesBrowser/1.47"
+      spec:
+        browser:
+          name: "Jeeves Browser"
+          version: "1.47"
+        os:
+          name: "Linux"
+        platform:
+          type: "desktop"
+        engine:
+          name: "Blink"
   Yandex Browser:
     -
       ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2272.118 YaBrowser/15.4.2272.3420 (beta) Yowser/2.0 Safari/537.36"

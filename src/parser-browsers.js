@@ -1085,8 +1085,10 @@ const browsersList = [
       if (parser.hasBrand('DuckDuckGo')) {
         return true;
       }
-      // WebKit platforms (iOS, macOS): check UA string for Ddg/version suffix
-      return parser.test(/\sDdg\/[\d.]+$/i);
+      // WebKit platforms (iOS, macOS): check UA string for Ddg/version suffix.
+      // The apps also send a DuckDuckGo/<major version> token before Safari/
+      // (Android and macOS), which the Ddg/ suffix check does not cover.
+      return parser.test(/\sDdg\/[\d.]+$/i) || parser.test(/\sDuckDuckGo\/[\d.]+/i);
     },
     describe(ua, parser) {
       const browser = {
@@ -1102,8 +1104,10 @@ const browsersList = [
         }
       }
 
-      // Fall back to WebKit UA pattern
-      const uaVersion = Utils.getFirstMatch(/\sDdg\/([\d.]+)$/i, ua);
+      // Fall back to the UA patterns. Prefer Ddg/, which carries the full
+      // version; DuckDuckGo/ only carries the major app version.
+      const uaVersion = Utils.getFirstMatch(/\sDdg\/([\d.]+)$/i, ua)
+        || Utils.getFirstMatch(/\sDuckDuckGo\/(\d+(?:\.\d+)*)/i, ua);
       if (uaVersion) {
         browser.version = uaVersion;
       }

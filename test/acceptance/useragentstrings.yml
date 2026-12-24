@@ -431,6 +431,36 @@
           type: "mobile"
         engine:
           name: "Blink"
+    -
+      ua: "Mozilla/5.0 (Linux; Kepler 2.0; AFTCR001 user/90; wv) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Chrome/144.0.7559.246 Safari/537.36"
+      spec:
+        browser:
+          name: "Chrome"
+          version: "144.0.7559.246"
+        os:
+          name: "Vega"
+          version: "2.0"
+        platform:
+          type: "tv"
+          vendor: "Amazon"
+          model: "AFTCR001"
+        engine:
+          name: "Blink"
+    -
+      ua: "Mozilla/5.0 (Linux; Kepler 1.1; AFTCA002 user/1234; wv) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Chrome/130.0.6723.192 Safari/537.36"
+      spec:
+        browser:
+          name: "Chrome"
+          version: "130.0.6723.192"
+        os:
+          name: "Vega"
+          version: "1.1"
+        platform:
+          type: "tv"
+          vendor: "Amazon"
+          model: "AFTCA002"
+        engine:
+          name: "Blink"
   Google Search:
     -
       ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 12_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) GSA/83.0.268992909 Mobile/15E148 Safari/605.1"

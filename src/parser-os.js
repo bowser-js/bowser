@@ -186,6 +186,19 @@ export default [
     },
   },
 
+  /* Vega OS (Amazon Fire TV), its token in the UA is "Kepler" */
+  {
+    test: [/linux; kepler\s/i],
+    describe(ua) {
+      const version = Utils.getFirstMatch(/linux; kepler\s(\d+(\.\d+)*)/i, ua);
+
+      return {
+        name: OS_MAP.Vega,
+        version,
+      };
+    },
+  },
+
   /* Linux */
   {
     test: [/linux/i],

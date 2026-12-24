@@ -347,6 +347,19 @@ export default [
     },
   },
 
+  /* Amazon Fire TV with Vega OS, the UA also has "Mobile" */
+  {
+    test: [/linux; kepler\s[^;)]*;\s*aft\w+/i],
+    describe(ua) {
+      const model = Utils.getFirstMatch(/linux; kepler\s[^;)]*;\s*(aft\w+)/i, ua);
+      return {
+        type: PLATFORMS_MAP.tv,
+        vendor: 'Amazon',
+        model,
+      };
+    },
+  },
+
   /* Another Amazon Tablet with Silk */
   {
     test: [/silk/i],

@@ -172,6 +172,7 @@ export const OS_MAP = {
   PlayStation4: 'PlayStation 4',
   Roku: 'Roku',
   Tizen: 'Tizen',
+  Vega: 'Vega',
   WebOS: 'WebOS',
   Windows: 'Windows',
   WindowsPhone: 'Windows Phone',

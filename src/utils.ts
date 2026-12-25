@@ -1,50 +1,25 @@
 import { BROWSER_MAP, BROWSER_ALIASES_MAP } from './constants.js';
 
 export default class Utils {
-  /**
-   * Get first matched item for a string
-   * @param {RegExp} regexp
-   * @param {String} ua
-   * @return {Array|{index: number, input: string}|*|boolean|string}
-   */
-  static getFirstMatch(regexp, ua) {
+  static getFirstMatch(regexp: RegExp, ua: string) {
     const match = ua.match(regexp);
     return (match && match.length > 0 && match[1]) || '';
   }
 
-  /**
-   * Get second matched item for a string
-   * @param regexp
-   * @param {String} ua
-   * @return {Array|{index: number, input: string}|*|boolean|string}
-   */
-  static getSecondMatch(regexp, ua) {
+  static getSecondMatch(regexp: RegExp, ua: string) {
     const match = ua.match(regexp);
     return (match && match.length > 1 && match[2]) || '';
   }
 
-  /**
-   * Match a regexp and return a constant or undefined
-   * @param {RegExp} regexp
-   * @param {String} ua
-   * @param {*} _const Any const that will be returned if regexp matches the string
-   * @return {*}
-   */
-  static matchAndReturnConst(regexp, ua, _const) {
+  static matchAndReturnConst<T>(regexp: RegExp, ua: string, _const: T) {
     if (regexp.test(ua)) {
       return _const;
     }
     return void (0);
   }
 
-  /**
-   * Check whether a UA is Firefox on iPad: "Macintosh", then later " FxiOS",
-   * then later a "/". Same result as /Macintosh(.*?) FxiOS(.*?)\//.test(ua),
-   * but linear: that regexp backtracks polynomially on crafted input.
-   * @param {String} ua
-   * @return {Boolean}
-   */
-  static isFirefoxOnIpad(ua) {
+  // Scan in order to avoid polynomial backtracking on repeated Macintosh and FxiOS tokens.
+  static isFirefoxOnIpad(ua: string) {
     const macIndex = ua.indexOf('Macintosh');
     if (macIndex === -1) {
       return false;
@@ -53,7 +28,7 @@ export default class Utils {
     return fxiosIndex !== -1 && ua.indexOf('/', fxiosIndex + ' FxiOS'.length) !== -1;
   }
 
-  static getWindowsVersionName(version) {
+  static getWindowsVersionName(version: string) {
     switch (version) {
       case 'NT': return 'NT';
       case 'XP': return 'XP';
@@ -69,32 +44,7 @@ export default class Utils {
     }
   }
 
-  /**
-   * Get macOS version name
-   *    10.5 - Leopard
-   *    10.6 - Snow Leopard
-   *    10.7 - Lion
-   *    10.8 - Mountain Lion
-   *    10.9 - Mavericks
-   *    10.10 - Yosemite
-   *    10.11 - El Capitan
-   *    10.12 - Sierra
-   *    10.13 - High Sierra
-   *    10.14 - Mojave
-   *    10.15 - Catalina
-   *    11 - Big Sur
-   *    12 - Monterey
-   *    13 - Ventura
-   *    14 - Sonoma
-   *    15 - Sequoia
-   *
-   * @example
-   *   getMacOSVersionName("10.14") // 'Mojave'
-   *
-   * @param  {string} version
-   * @return {string} versionName
-   */
-  static getMacOSVersionName(version) {
+  static getMacOSVersionName(version: string) {
     const v = version.split('.').splice(0, 2).map(s => parseInt(s, 10) || 0);
     v.push(0);
     const major = v[0];
@@ -127,31 +77,7 @@ export default class Utils {
     }
   }
 
-  /**
-   * Get Android version name
-   *    1.5 - Cupcake
-   *    1.6 - Donut
-   *    2.0 - Eclair
-   *    2.1 - Eclair
-   *    2.2 - Froyo
-   *    2.x - Gingerbread
-   *    3.x - Honeycomb
-   *    4.0 - Ice Cream Sandwich
-   *    4.1 - Jelly Bean
-   *    4.4 - KitKat
-   *    5.x - Lollipop
-   *    6.x - Marshmallow
-   *    7.x - Nougat
-   *    8.x - Oreo
-   *    9.x - Pie
-   *
-   * @example
-   *   getAndroidVersionName("7.0") // 'Nougat'
-   *
-   * @param  {string} version
-   * @return {string} versionName
-   */
-  static getAndroidVersionName(version) {
+  static getAndroidVersionName(version: string) {
     const v = version.split('.').splice(0, 2).map(s => parseInt(s, 10) || 0);
     v.push(0);
     if (v[0] === 1 && v[1] < 5) return undefined;
@@ -172,37 +98,13 @@ export default class Utils {
     return undefined;
   }
 
-  /**
-   * Get version precisions count
-   *
-   * @example
-   *   getVersionPrecision("1.10.3") // 3
-   *
-   * @param  {string} version
-   * @return {number}
-   */
-  static getVersionPrecision(version) {
+  static getVersionPrecision(version: string) {
     return version.split('.').length;
   }
 
-  /**
-   * Calculate browser version weight
-   *
-   * @example
-   *   compareVersions('1.10.2.1',  '1.8.2.1.90')    // 1
-   *   compareVersions('1.010.2.1', '1.09.2.1.90');  // 1
-   *   compareVersions('1.10.2.1',  '1.10.2.1');     // 0
-   *   compareVersions('1.10.2.1',  '1.0800.2');     // -1
-   *   compareVersions('1.10.2.1',  '1.10',  true);  // 0
-   *
-   * @param {String} versionA versions versions to compare
-   * @param {String} versionB versions versions to compare
-   * @param {boolean} [isLoose] enable loose comparison
-   * @return {Number} comparison result: -1 when versionA is lower,
-   * 1 when versionA is bigger, 0 when both equal
-   */
+  // Loose comparison stops at the shorter version's precision, so 1.10.2 matches 1.10.
   /* eslint consistent-return: 1 */
-  static compareVersions(versionA, versionB, isLoose = false) {
+  static compareVersions(versionA: string, versionB: string, isLoose = false) {
     // 1) get common precision for both versions, for example for "10.0" and "9" it should be 2
     const versionAPrecision = Utils.getVersionPrecision(versionA);
     const versionBPrecision = Utils.getVersionPrecision(versionB);
@@ -214,10 +116,10 @@ export default class Utils {
       const delta = precision - Utils.getVersionPrecision(version);
 
       // 2) "9" -> "9.0" (for precision = 2)
-      const _version = version + new Array(delta + 1).join('.0');
+      const paddedVersion = version + new Array(delta + 1).join('.0');
 
       // 3) "9.0" -> ["000000000"", "000000009"]
-      return Utils.map(_version.split('.'), chunk => new Array(20 - chunk.length).join('0') + chunk).reverse();
+      return Utils.map(paddedVersion.split('.'), chunk => new Array(20 - chunk.length).join('0') + chunk).reverse();
     });
 
     // adjust precision for loose comparison
@@ -248,18 +150,11 @@ export default class Utils {
     return undefined;
   }
 
-  /**
-   * Array::map polyfill
-   *
-   * @param  {Array} arr
-   * @param  {Function} iterator
-   * @return {Array}
-   */
-  static map(arr, iterator) {
+  static map<T, U>(arr: T[], iterator: (value: T) => U): U[] {
     const result = [];
     let i;
-    if (Array.prototype.map) {
-      return Array.prototype.map.call(arr, iterator);
+    if (typeof Array.prototype.map === 'function') {
+      return Array.prototype.map.call(arr, iterator) as U[];
     }
     for (i = 0; i < arr.length; i += 1) {
       result.push(iterator(arr[i]));
@@ -267,18 +162,11 @@ export default class Utils {
     return result;
   }
 
-  /**
-   * Array::find polyfill
-   *
-   * @param  {Array} arr
-   * @param  {Function} predicate
-   * @return {Array}
-   */
-  static find(arr, predicate) {
+  static find<T>(arr: T[], predicate: (value: T, index: number) => unknown): T | undefined {
     let i;
     let l;
-    if (Array.prototype.find) {
-      return Array.prototype.find.call(arr, predicate);
+    if (typeof Array.prototype.find === 'function') {
+      return Array.prototype.find.call(arr, predicate) as T | undefined;
     }
     for (i = 0, l = arr.length; i < l; i += 1) {
       const value = arr[i];
@@ -289,18 +177,13 @@ export default class Utils {
     return undefined;
   }
 
-  /**
-   * Object::assign polyfill
-   *
-   * @param  {Object} obj
-   * @param  {Object} ...objs
-   * @return {Object}
-   */
-  static assign(obj, ...assigners) {
+  static assign<T extends object, U extends object>(obj: T, source: U): T & U;
+  static assign(obj: object, ...assigners: object[]): object;
+  static assign(obj: Record<string, unknown>, ...assigners: Record<string, unknown>[]) {
     const result = obj;
     let i;
     let l;
-    if (Object.assign) {
+    if (typeof Object.assign === 'function') {
       return Object.assign(obj, ...assigners);
     }
     for (i = 0, l = assigners.length; i < l; i += 1) {
@@ -315,29 +198,11 @@ export default class Utils {
     return obj;
   }
 
-  /**
-   * Get short version/alias for a browser name
-   *
-   * @example
-   *   getBrowserAlias('Microsoft Edge') // edge
-   *
-   * @param  {string} browserName
-   * @return {string}
-   */
-  static getBrowserAlias(browserName) {
+  static getBrowserAlias<Name extends keyof typeof BROWSER_ALIASES_MAP>(browserName: Name): typeof BROWSER_ALIASES_MAP[Name] {
     return BROWSER_ALIASES_MAP[browserName];
   }
 
-  /**
-   * Get browser name for a short version/alias
-   *
-   * @example
-   *   getBrowserTypeByAlias('edge') // Microsoft Edge
-   *
-   * @param  {string} browserAlias
-   * @return {string}
-   */
-  static getBrowserTypeByAlias(browserAlias) {
+  static getBrowserTypeByAlias<Alias extends keyof typeof BROWSER_MAP>(browserAlias: Alias): typeof BROWSER_MAP[Alias] {
     return BROWSER_MAP[browserAlias] || '';
   }
 }

@@ -124,7 +124,7 @@ jobs:
         run: pnpm exec publint
 
       # Scoped to the root entrypoint. The legacy `bowser/src/*` subpaths are
-      # untyped ESM sources in a CJS package — true on every published version
+      # ESM sources in a CJS package — true on every published version
       # of bowser, and preserved here on purpose.
       - name: Are the types wrong?
         run: pnpm exec attw --pack . --profile node16 --entrypoints .

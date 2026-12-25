@@ -34,6 +34,11 @@ export declare namespace Parser {
   type EngineDetails = Bowser.Parser.EngineDetails;
   type OSDetails = Bowser.Parser.OSDetails;
   type PlatformDetails = Bowser.Parser.PlatformDetails;
+  type OSName = Bowser.Parser.OSName;
+  type OSVersionName = Bowser.Parser.OSVersionName;
+  type PlatformType = Bowser.Parser.PlatformType;
+  type PlatformVendor = Bowser.Parser.PlatformVendor;
+  type EngineName = Bowser.Parser.EngineName;
   type checkTree = Bowser.Parser.checkTree;
 }
 export type ParsedResult = Bowser.Parser.ParsedResult;
@@ -42,4 +47,9 @@ export type BrowserDetails = Bowser.Parser.BrowserDetails;
 export type EngineDetails = Bowser.Parser.EngineDetails;
 export type OSDetails = Bowser.Parser.OSDetails;
 export type PlatformDetails = Bowser.Parser.PlatformDetails;
+export type OSName = Bowser.Parser.OSName;
+export type OSVersionName = Bowser.Parser.OSVersionName;
+export type PlatformType = Bowser.Parser.PlatformType;
+export type PlatformVendor = Bowser.Parser.PlatformVendor;
+export type EngineName = Bowser.Parser.EngineName;
 export type checkTree = Bowser.Parser.checkTree;

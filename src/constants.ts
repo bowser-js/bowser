@@ -74,7 +74,7 @@ export const BROWSER_ALIASES_MAP = {
   'Yandex Browser': 'yandex',
   YandexBot: 'yandexbot',
   YouBot: 'youbot',
-};
+} as const satisfies Record<string, string | undefined>;
 
 export const BROWSER_MAP = {
   amazonbot: 'AmazonBot',
@@ -150,7 +150,7 @@ export const BROWSER_MAP = {
   yandex: 'Yandex Browser',
   yandexbot: 'YandexBot',
   youbot: 'YouBot',
-};
+} as const satisfies Record<string, string>;
 
 export const PLATFORMS_MAP = {
   bot: 'bot',
@@ -158,7 +158,7 @@ export const PLATFORMS_MAP = {
   mobile: 'mobile',
   tablet: 'tablet',
   tv: 'tv',
-};
+} as const satisfies Record<string, string>;
 
 export const OS_MAP = {
   Android: 'Android',
@@ -175,7 +175,7 @@ export const OS_MAP = {
   WebOS: 'WebOS',
   Windows: 'Windows',
   WindowsPhone: 'Windows Phone',
-};
+} as const satisfies Record<string, string>;
 
 export const ENGINE_MAP = {
   Blink: 'Blink',
@@ -185,4 +185,4 @@ export const ENGINE_MAP = {
   Presto: 'Presto',
   Trident: 'Trident',
   WebKit: 'WebKit',
-};
+} as const satisfies Record<string, string>;

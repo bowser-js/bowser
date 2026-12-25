@@ -230,7 +230,7 @@ More of API and possibilities you will find in the `docs` folder.
 
 By default you are supposed to use the full browser name for `.satisfies`.
 But, there's a short way to define a browser using short aliases. The full
-list of aliases can be found in [the file](src/constants.js).
+list of aliases can be found in [the file](src/constants.ts).
 
 ## Similar Projects
 * [Kong](https://github.com/BigBadBleuCheese/Kong) - A C# port of Bowser.

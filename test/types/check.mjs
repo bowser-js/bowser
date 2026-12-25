@@ -77,7 +77,7 @@ function assembleFromRepo(dest) {
   const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
   // npm always includes these regardless of the `files` allowlist.
   const entries = [...manifest.files, 'package.json', 'README.md', 'LICENSE'];
-  for (const entry of entries) {
+  for (const entry of fs.globSync(entries, { cwd: repoRoot })) {
     const from = path.join(repoRoot, entry);
     if (!fs.existsSync(from)) continue;
     fs.cpSync(from, path.join(dest, entry), { recursive: true });

@@ -1,38 +1,17 @@
-/**
- * Browsers' descriptors
- *
- * The idea of descriptors is simple. You should know about them two simple things:
- * 1. Every descriptor has a method or property called `test` and a `describe` method.
- * 2. Order of descriptors is important.
- *
- * More details:
- * 1. Method or property `test` serves as a way to detect whether the UA string
- * matches some certain browser or not. The `describe` method helps to make a result
- * object with params that show some browser-specific things: name, version, etc.
- * 2. Order of descriptors is important because a Parser goes through them one by one
- * in course. For example, if you insert Chrome's descriptor as the first one,
- * more then a half of browsers will be described as Chrome, because they will pass
- * the Chrome descriptor's test.
- *
- * Descriptor's `test` could be a property with an array of RegExps, where every RegExp
- * will be applied to a UA string to test it whether it matches or not.
- * If a descriptor has two or more regexps in the `test` array it tests them one by one
- * with a logical sum operation. Parser stops if it has found any RegExp that matches the UA.
- *
- * Or `test` could be a method. In that case it gets a Parser instance and should
- * return true/false to get the Parser know if this browser descriptor matches the UA or not.
- */
-
+import type { Descriptor, Details } from './types.js';
+import type Parser from './parser.js';
 import Utils from './utils.js';
 
 const commonVersionIdentifier = /version\/(\d+(\.?_?\d+)+)/i;
 
-const browsersList = [
+// The first matching descriptor wins. Keep specific browsers ahead of generic
+// matches such as Chrome and Safari, whose tokens appear in many other UAs.
+const browsersList: Descriptor<Details, [Parser]>[] = [
   /* GPTBot */
   {
     test: [/gptbot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'GPTBot',
       };
       const version = Utils.getFirstMatch(/gptbot\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -49,7 +28,7 @@ const browsersList = [
   {
     test: [/chatgpt-user/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'ChatGPT-User',
       };
       const version = Utils.getFirstMatch(/chatgpt-user\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -66,7 +45,7 @@ const browsersList = [
   {
     test: [/oai-searchbot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'OAI-SearchBot',
       };
       const version = Utils.getFirstMatch(/oai-searchbot\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -83,7 +62,7 @@ const browsersList = [
   {
     test: [/claudebot/i, /claude-web/i, /claude-user/i, /claude-searchbot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'ClaudeBot',
       };
       const version = Utils.getFirstMatch(/(?:claudebot|claude-web|claude-user|claude-searchbot)\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -100,7 +79,7 @@ const browsersList = [
   {
     test: [/omgilibot/i, /webzio-extended/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Omgilibot',
       };
       const version = Utils.getFirstMatch(/(?:omgilibot|webzio-extended)\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -117,7 +96,7 @@ const browsersList = [
   {
     test: [/diffbot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Diffbot',
       };
       const version = Utils.getFirstMatch(/diffbot\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -134,7 +113,7 @@ const browsersList = [
   {
     test: [/perplexitybot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'PerplexityBot',
       };
       const version = Utils.getFirstMatch(/perplexitybot\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -151,7 +130,7 @@ const browsersList = [
   {
     test: [/perplexity-user/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Perplexity-User',
       };
       const version = Utils.getFirstMatch(/perplexity-user\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -168,7 +147,7 @@ const browsersList = [
   {
     test: [/youbot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'YouBot',
       };
       const version = Utils.getFirstMatch(/youbot\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -185,7 +164,7 @@ const browsersList = [
   {
     test: [/meta-webindexer/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Meta-WebIndexer',
       };
       const version = Utils.getFirstMatch(/meta-webindexer\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -202,7 +181,7 @@ const browsersList = [
   {
     test: [/meta-externalads/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Meta-ExternalAds',
       };
       const version = Utils.getFirstMatch(/meta-externalads\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -219,7 +198,7 @@ const browsersList = [
   {
     test: [/meta-externalagent/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Meta-ExternalAgent',
       };
       const version = Utils.getFirstMatch(/meta-externalagent\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -236,7 +215,7 @@ const browsersList = [
   {
     test: [/meta-externalfetcher/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Meta-ExternalFetcher',
       };
       const version = Utils.getFirstMatch(/meta-externalfetcher\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -253,7 +232,7 @@ const browsersList = [
   {
     test: [/googlebot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Googlebot',
       };
       const version = Utils.getFirstMatch(/googlebot\/(\d+(\.\d+))/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -270,7 +249,7 @@ const browsersList = [
   {
     test: [/linespider/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Linespider',
       };
       // `{1,64}` bounds the backtracking: unbounded, a repeated-token UA is quadratic.
@@ -288,7 +267,7 @@ const browsersList = [
   {
     test: [/amazonbot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'AmazonBot',
       };
       const version = Utils.getFirstMatch(/amazonbot\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -305,7 +284,7 @@ const browsersList = [
   {
     test: [/bingbot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'BingCrawler',
       };
       const version = Utils.getFirstMatch(/bingbot\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -322,7 +301,7 @@ const browsersList = [
   {
     test: [/baiduspider/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'BaiduSpider',
       };
       const version = Utils.getFirstMatch(/baiduspider\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -339,7 +318,7 @@ const browsersList = [
   {
     test: [/duckduckbot/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'DuckDuckBot',
       };
       const version = Utils.getFirstMatch(/duckduckbot\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -356,7 +335,7 @@ const browsersList = [
   {
     test: [/ia_archiver/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'InternetArchiveCrawler',
       };
       const version = Utils.getFirstMatch(/ia_archiver\/(\d+(\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -383,7 +362,7 @@ const browsersList = [
   {
     test: [/slackbot/i, /slack-imgProxy/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'SlackBot',
       };
       // `{1,64}` bounds the backtracking: unbounded, a repeated-token UA is quadratic.
@@ -431,7 +410,7 @@ const browsersList = [
   {
     test: [/opera/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Opera',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:opera)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -448,7 +427,7 @@ const browsersList = [
   {
     test: [/opr\/|opios/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Opera',
       };
       // Numbers and dots only, so a suffix like OPR/82.0.4227.58/VoplfMPIL3LW69FfgZ stays out of the version
@@ -464,7 +443,7 @@ const browsersList = [
   {
     test: [/SamsungBrowser/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Samsung Internet for Android',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:SamsungBrowser)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -479,7 +458,7 @@ const browsersList = [
   {
     test: [/Whale/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'NAVER Whale Browser',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:whale)[\s/](\d+(?:\.\d+)+)/i, ua);
@@ -494,7 +473,7 @@ const browsersList = [
   {
     test: [/PaleMoon/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Pale Moon',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:PaleMoon)[\s/](\d+(?:\.\d+)+)/i, ua);
@@ -509,7 +488,7 @@ const browsersList = [
   {
     test: [/HeyTapBrowser/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'HeyTap Browser',
       };
       const version = Utils.getFirstMatch(/(?:HeyTapBrowser)[\s/](\d+(?:\.\d+)*)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -524,7 +503,7 @@ const browsersList = [
   {
     test: [/VivoBrowser/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Vivo Browser',
       };
       const version = Utils.getFirstMatch(/(?:VivoBrowser)[\s/](\d+(?:\.\d+)*)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -539,7 +518,7 @@ const browsersList = [
   {
     test: [/MZBrowser/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'MZ Browser',
       };
       const version = Utils.getFirstMatch(/(?:MZBrowser)[\s/](\d+(?:\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -554,7 +533,7 @@ const browsersList = [
   {
     test: [/focus/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Focus',
       };
       const version = Utils.getFirstMatch(/(?:focus)[\s/](\d+(?:\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -569,7 +548,7 @@ const browsersList = [
   {
     test: [/swing/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Swing',
       };
       const version = Utils.getFirstMatch(/(?:swing)[\s/](\d+(?:\.\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -584,7 +563,7 @@ const browsersList = [
   {
     test: [/coast/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Opera Coast',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:coast)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -599,7 +578,7 @@ const browsersList = [
   {
     test: [/opt\/\d+(?:.?_?\d+)+/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Opera Touch',
       };
       const version = Utils.getFirstMatch(/(?:opt)[\s/](\d+(\.?_?\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -618,7 +597,7 @@ const browsersList = [
     // descriptors, which would otherwise claim the UA through its "Safari/537.36" part.
     test: [/\sbertina\//i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Bertina Browser',
       };
       // Capture the dotted version that follows "Bertina/" (e.g. 158.0.0.0); fall back to "Version/x" if absent.
@@ -634,7 +613,7 @@ const browsersList = [
   {
     test: [/yabrowser/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Yandex Browser',
       };
       const version = Utils.getFirstMatch(/(?:yabrowser)[\s/](\d+(\.?_?\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -650,7 +629,7 @@ const browsersList = [
     // UC Browser 15+ on Android sends UCMobile/, UC Browser for PC sends UCPC/ or UBrowser/
     test: [/ucbrowser|ucmobile\//i, /\bucpc\//i, /\bubrowser\//i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'UC Browser',
       };
       // Prefer the UC token, since Version/ on Android is the WebView token (Version/4.0), not the UC Browser version.
@@ -667,7 +646,7 @@ const browsersList = [
   {
     test: [/Maxthon|mxios/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Maxthon',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:Maxthon|mxios)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -682,7 +661,7 @@ const browsersList = [
   {
     test: [/epiphany/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Epiphany',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:epiphany)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -697,7 +676,7 @@ const browsersList = [
   {
     test: [/puffin/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Puffin',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:puffin)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -712,7 +691,7 @@ const browsersList = [
   {
     test: [/sleipnir/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Sleipnir',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:sleipnir)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -727,7 +706,7 @@ const browsersList = [
   {
     test: [/k-meleon/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'K-Meleon',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/(?:k-meleon)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -742,7 +721,7 @@ const browsersList = [
   {
     test: [/micromessenger/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'WeChat',
       };
       const version = Utils.getFirstMatch(/(?:micromessenger)[\s/](\d+(\.?_?\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -757,7 +736,7 @@ const browsersList = [
   {
     test: [/qqbrowser/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: (/qqbrowserlite/i).test(ua) ? 'QQ Browser Lite' : 'QQ Browser',
       };
       const version = Utils.getFirstMatch(/(?:qqbrowserlite|qqbrowser)[/](\d+(\.?_?\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -772,7 +751,7 @@ const browsersList = [
   {
     test: [/msie|trident/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Internet Explorer',
       };
       const version = Utils.getFirstMatch(/(?:msie |rv:)(\d+(\.?_?\d+)+)/i, ua);
@@ -787,7 +766,7 @@ const browsersList = [
   {
     test: [/\sedg\//i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Microsoft Edge',
       };
 
@@ -803,7 +782,7 @@ const browsersList = [
   {
     test: [/edg([ea]|ios)\//i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Microsoft Edge',
       };
 
@@ -826,7 +805,7 @@ const browsersList = [
       return parser.test(/vivaldi/i);
     },
     describe(ua, parser) {
-      const browser = {
+      const browser: Details = {
         name: 'Vivaldi',
       };
 
@@ -852,7 +831,7 @@ const browsersList = [
   {
     test: [/seamonkey/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'SeaMonkey',
       };
       const version = Utils.getFirstMatch(/seamonkey\/(\d+(\.?_?\d+)+)/i, ua);
@@ -867,7 +846,7 @@ const browsersList = [
   {
     test: [/sailfish/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Sailfish',
       };
 
@@ -883,7 +862,7 @@ const browsersList = [
   {
     test: [/silk/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Amazon Silk',
       };
       const version = Utils.getFirstMatch(/silk\/(\d+(\.?_?\d+)+)/i, ua);
@@ -898,7 +877,7 @@ const browsersList = [
   {
     test: [/phantom/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'PhantomJS',
       };
       const version = Utils.getFirstMatch(/phantomjs\/(\d+(\.?_?\d+)+)/i, ua);
@@ -913,7 +892,7 @@ const browsersList = [
   {
     test: [/slimerjs/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'SlimerJS',
       };
       const version = Utils.getFirstMatch(/slimerjs\/(\d+(\.?_?\d+)+)/i, ua);
@@ -928,7 +907,7 @@ const browsersList = [
   {
     test: [/blackberry|\bbb\d+/i, /rim\stablet/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'BlackBerry',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/blackberry[\d]+\/(\d+(\.?_?\d+)+)/i, ua);
@@ -943,7 +922,7 @@ const browsersList = [
   {
     test: [/(web|hpw)[o0]s/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'WebOS Browser',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua) || Utils.getFirstMatch(/w(?:eb)?[o0]sbrowser\/(\d+(\.?_?\d+)+)/i, ua);
@@ -958,7 +937,7 @@ const browsersList = [
   {
     test: [/bada/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Bada',
       };
       const version = Utils.getFirstMatch(/dolfin\/(\d+(\.?_?\d+)+)/i, ua);
@@ -973,7 +952,7 @@ const browsersList = [
   {
     test: [/tizen/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Tizen',
       };
       const version = Utils.getFirstMatch(/(?:tizen\s?)?browser\/(\d+(\.?_?\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -988,7 +967,7 @@ const browsersList = [
   {
     test: [/qupzilla/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'QupZilla',
       };
       const version = Utils.getFirstMatch(/(?:qupzilla)[\s/](\d+(\.?_?\d+)+)/i, ua) || Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -1003,7 +982,7 @@ const browsersList = [
   {
     test: [/librewolf/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'LibreWolf',
       };
       const version = Utils.getFirstMatch(/(?:librewolf)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -1018,7 +997,7 @@ const browsersList = [
   {
     test: [/firefox|iceweasel|fxios/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Firefox',
       };
       const version = Utils.getFirstMatch(/(?:firefox|iceweasel|fxios)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -1033,7 +1012,7 @@ const browsersList = [
   {
     test: [/electron/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Electron',
       };
       const version = Utils.getFirstMatch(/(?:electron)\/(\d+(\.?_?\d+)+)/i, ua);
@@ -1048,7 +1027,7 @@ const browsersList = [
   {
     test: [/sogoumobilebrowser/i, /metasr/i, /se 2\.[x]/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Sogou Browser',
       };
       const sogouMobileVersion = Utils.getFirstMatch(/(?:sogoumobilebrowser)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -1066,7 +1045,7 @@ const browsersList = [
   {
     test: [/MiuiBrowser/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Miui',
       };
       const version = Utils.getFirstMatch(/(?:MiuiBrowser)[\s/](\d+(\.?_?\d+)+)/i, ua);
@@ -1089,7 +1068,7 @@ const browsersList = [
       return parser.test(/\sDdg\/[\d.]+$/i);
     },
     describe(ua, parser) {
-      const browser = {
+      const browser: Details = {
         name: 'DuckDuckGo',
       };
 
@@ -1118,7 +1097,7 @@ const browsersList = [
       return parser.hasBrand('Brave');
     },
     describe(ua, parser) {
-      const browser = {
+      const browser: Details = {
         name: 'Brave',
       };
 
@@ -1136,7 +1115,7 @@ const browsersList = [
   {
     test: [/chromium/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Chromium',
       };
       // Builds such as "Chromium GOST" name Chromium without a version, and carry it in Chrome/ instead
@@ -1155,7 +1134,7 @@ const browsersList = [
   {
     test: [/ladybird/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Ladybird',
       };
       const version = Utils.getFirstMatch(/ladybird\/(\d+(\.?_?\d+)+)/i, ua);
@@ -1170,7 +1149,7 @@ const browsersList = [
   {
     test: [/chrome|crios|crmo/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Chrome',
       };
       const version = Utils.getFirstMatch(/(?:chrome|crios|crmo)\/(\d+(\.?_?\d+)+)/i, ua);
@@ -1186,7 +1165,7 @@ const browsersList = [
     // GSA/ only: a bare /GSA/i also matches the Bing app's "BingSapphire/" token
     test: [/\bGSA\//i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Google Search',
       };
       const version = Utils.getFirstMatch(/(?:GSA)\/(\d+(\.?_?\d+)+)/i, ua);
@@ -1207,7 +1186,7 @@ const browsersList = [
       return notLikeAndroid && butAndroid;
     },
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Android Browser',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -1224,7 +1203,7 @@ const browsersList = [
   {
     test: [/playstation 4/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'PlayStation 4',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua);
@@ -1241,7 +1220,7 @@ const browsersList = [
   {
     test: [/freebox/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Freebox',
       };
       const version = Utils.getFirstMatch(/navigateur web\/(\d+(\.\d+)+)/i, ua);
@@ -1258,7 +1237,7 @@ const browsersList = [
   {
     test: [/safari|applewebkit/i],
     describe(ua) {
-      const browser = {
+      const browser: Details = {
         name: 'Safari',
       };
       const version = Utils.getFirstMatch(commonVersionIdentifier, ua);

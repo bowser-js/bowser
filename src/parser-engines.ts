@@ -1,10 +1,11 @@
+import type { Descriptor, EngineDetails } from './types.js';
 import Utils from './utils.js';
 import { ENGINE_MAP } from './constants.js';
 
 /*
  * More specific goes first
  */
-export default [
+const enginesList: Descriptor<EngineDetails>[] = [
   /* EdgeHTML */
   {
     test(parser) {
@@ -13,7 +14,7 @@ export default [
     describe(ua) {
       // Edge for iOS runs on WebKit, like every browser on iOS
       if (/\sedgios\//i.test(ua)) {
-        const engine = {
+        const engine: EngineDetails = {
           name: ENGINE_MAP.WebKit,
         };
         const version = Utils.getFirstMatch(/webkit\/(\d+(\.?_?\d+)+)/i, ua);
@@ -59,7 +60,7 @@ export default [
   {
     test: [/trident/i],
     describe(ua) {
-      const engine = {
+      const engine: EngineDetails = {
         name: ENGINE_MAP.Trident,
       };
 
@@ -79,7 +80,7 @@ export default [
       return parser.test(/presto/i);
     },
     describe(ua) {
-      const engine = {
+      const engine: EngineDetails = {
         name: ENGINE_MAP.Presto,
       };
 
@@ -101,7 +102,7 @@ export default [
       return isGecko && !likeGecko;
     },
     describe(ua) {
-      const engine = {
+      const engine: EngineDetails = {
         name: ENGINE_MAP.Gecko,
       };
 
@@ -129,7 +130,7 @@ export default [
   {
     test: [/(apple)?webkit/i],
     describe(ua) {
-      const engine = {
+      const engine: EngineDetails = {
         name: ENGINE_MAP.WebKit,
       };
 
@@ -143,3 +144,5 @@ export default [
     },
   },
 ];
+
+export default enginesList;

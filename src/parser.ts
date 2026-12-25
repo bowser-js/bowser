@@ -1,37 +1,42 @@
-import browserParsersList from './parser-browsers.js';
-import osParsersList from './parser-os.js';
-import platformParsersList from './parser-platforms.js';
-import enginesParsersList from './parser-engines.js';
+import type {
+  CheckTree, ClientHints, EngineName, OSName, ParsedResult, PlatformType, VersionRule,
+} from './types.js';
+import browsersList from './parser-browsers.js';
+import osList from './parser-os.js';
+import platformsList from './parser-platforms.js';
+import enginesList from './parser-engines.js';
 import Utils from './utils.js';
+import { BROWSER_MAP } from './constants.js';
 
-/**
- * @typedef {Object} ClientHints
- * @property {Array<{brand: string, version: string}>} [brands] Array of brand objects
- * @property {boolean} [mobile] Whether the device is mobile
- * @property {string} [platform] Platform name (e.g., "Windows", "macOS")
- * @property {string} [platformVersion] Platform version
- * @property {string} [architecture] CPU architecture
- * @property {string} [model] Device model
- * @property {boolean} [wow64] Whether running under WoW64
- */
+// Lowercase getters stringify missing fields before converting them to lowercase.
+type NameResult<Name extends string, Lower extends boolean> = Lower extends true ? Lowercase<Name> | 'undefined' : Name | '';
 
-/**
- * The main class that arranges the whole parsing process.
- */
+type CaseInsensitive<Name extends string, Input extends string> = Name | (Lowercase<Input> extends Lowercase<Name> ? Input : never);
+
+// is() and satisfies() also pass custom names through to subclass overrides.
+interface NameMatchers {
+  isOS(name: string): boolean;
+  isPlatform(name: string): boolean;
+}
+
+function isBrowserAlias(value: string): value is keyof typeof BROWSER_MAP {
+  // eslint-disable-next-line prefer-object-has-own -- Object.hasOwn requires ES2022.
+  return Object.prototype.hasOwnProperty.call(BROWSER_MAP, value);
+}
+
+/** Parses and caches each section of a user-agent string. */
 class Parser {
-  /**
-   * Create instance of Parser
-   *
-   * @param {String} UA User-Agent string
-   * @param {Boolean|ClientHints} [skipParsingOrHints=false] Either a boolean to skip parsing,
-   * or a ClientHints object containing User-Agent Client Hints data
-   * @param {ClientHints} [clientHints] User-Agent Client Hints data (navigator.userAgentData)
-   *
-   * @throw {Error} in case of empty UA String
-   *
-   * @constructor
-   */
-  constructor(UA, skipParsingOrHints = false, clientHints = null) {
+  private readonly _ua: string;
+
+  private readonly _hints: ClientHints | null;
+
+  private parsedResult: Partial<ParsedResult>;
+
+  constructor(
+    UA: string,
+    skipParsingOrHints: boolean | ClientHints | null = false,
+    clientHints: ClientHints | null = null,
+  ) {
     if (UA === void (0) || UA === null || UA === '') {
       throw new Error("UserAgent parameter can't be empty");
     }
@@ -49,29 +54,6 @@ class Parser {
       this._hints = null;
     }
 
-    /**
-     * @typedef ParsedResult
-     * @property {Object} browser
-     * @property {String|undefined} [browser.name]
-     * Browser name, like `"Chrome"` or `"Internet Explorer"`
-     * @property {String|undefined} [browser.version] Browser version as a String `"12.01.45334.10"`
-     * @property {Object} os
-     * @property {String|undefined} [os.name] OS name, like `"Windows"` or `"macOS"`
-     * @property {String|undefined} [os.version] OS version, like `"NT 5.1"` or `"10.11.1"`
-     * @property {String|undefined} [os.versionName] OS name, like `"XP"` or `"High Sierra"`
-     * @property {Object} platform
-     * @property {String|undefined} [platform.type]
-     * platform type, can be either `"desktop"`, `"tablet"` or `"mobile"`
-     * @property {String|undefined} [platform.vendor] Vendor of the device,
-     * like `"Apple"` or `"Samsung"`
-     * @property {String|undefined} [platform.model] Device model,
-     * like `"iPhone"` or `"Kindle Fire HD 7"`
-     * @property {Object} engine
-     * @property {String|undefined} [engine.name]
-     * Can be any of this: `WebKit`, `Blink`, `Gecko`, `Trident`, `Presto`, `EdgeHTML`,
-     * `LibWeb`
-     * @property {String|undefined} [engine.version] String version of the engine
-     */
     this.parsedResult = {};
 
     if (skipParsing !== true) {
@@ -79,34 +61,11 @@ class Parser {
     }
   }
 
-  /**
-   * Get Client Hints data
-   * @return {ClientHints|null}
-   *
-   * @public
-   * @example
-   * const parser = Bowser.getParser(UA, clientHints);
-   * const hints = parser.getHints();
-   * console.log(hints.platform); // 'Windows'
-   * console.log(hints.mobile); // false
-   */
   getHints() {
     return this._hints;
   }
 
-  /**
-   * Check if a brand exists in Client Hints brands array
-   * @param {string} brandName The brand name to check for
-   * @return {boolean}
-   *
-   * @public
-   * @example
-   * const parser = Bowser.getParser(UA, clientHints);
-   * if (parser.hasBrand('Google Chrome')) {
-   *   console.log('Chrome detected!');
-   * }
-   */
-  hasBrand(brandName) {
+  hasBrand(brandName: string) {
     if (!this._hints || !Array.isArray(this._hints.brands)) {
       return false;
     }
@@ -116,18 +75,7 @@ class Parser {
     );
   }
 
-  /**
-   * Get brand version from Client Hints
-   * @param {string} brandName The brand name to get version for
-   * @return {string|undefined}
-   *
-   * @public
-   * @example
-   * const parser = Bowser.getParser(UA, clientHints);
-   * const version = parser.getBrandVersion('Google Chrome');
-   * console.log(version); // '131'
-   */
-  getBrandVersion(brandName) {
+  getBrandVersion(brandName: string) {
     if (!this._hints || !Array.isArray(this._hints.brands)) {
       return undefined;
     }
@@ -142,33 +90,18 @@ class Parser {
     return brand ? brand.version : undefined;
   }
 
-  /**
-   * Get UserAgent string of current Parser instance
-   * @return {String} User-Agent String of the current <Parser> object
-   *
-   * @public
-   */
   getUA() {
     return this._ua;
   }
 
-  /**
-   * Test a UA string for a regexp
-   * @param {RegExp} regex
-   * @return {Boolean}
-   */
-  test(regex) {
+  test(regex: RegExp) {
     return regex.test(this._ua);
   }
 
-  /**
-   * Get parsed browser object
-   * @return {Object}
-   */
   parseBrowser() {
     this.parsedResult.browser = {};
 
-    const browserDescriptor = Utils.find(browserParsersList, (_browser) => {
+    const browserDescriptor = Utils.find(browsersList, (_browser) => {
       if (typeof _browser.test === 'function') {
         return _browser.test(this);
       }
@@ -187,12 +120,6 @@ class Parser {
     return this.parsedResult.browser;
   }
 
-  /**
-   * Get parsed browser object
-   * @return {Object}
-   *
-   * @public
-   */
   getBrowser() {
     if (this.parsedResult.browser) {
       return this.parsedResult.browser;
@@ -201,40 +128,17 @@ class Parser {
     return this.parseBrowser();
   }
 
-  /**
-   * Get browser's name
-   * @return {String} Browser's name or an empty string
-   *
-   * @public
-   */
-  getBrowserName(toLowerCase) {
+  getBrowserName(toLowerCase?: boolean) {
     if (toLowerCase) {
       return String(this.getBrowser().name).toLowerCase() || '';
     }
     return this.getBrowser().name || '';
   }
 
-  /**
-   * Get browser's version
-   * @return {String} version of browser
-   *
-   * @public
-   */
   getBrowserVersion() {
     return this.getBrowser().version;
   }
 
-  /**
-   * Get OS
-   * @return {Object}
-   *
-   * @example
-   * this.getOS();
-   * {
-   *   name: 'macOS',
-   *   version: '10.11.12'
-   * }
-   */
   getOS() {
     if (this.parsedResult.os) {
       return this.parsedResult.os;
@@ -243,14 +147,10 @@ class Parser {
     return this.parseOS();
   }
 
-  /**
-   * Parse OS and save it to this.parsedResult.os
-   * @return {*|{}}
-   */
   parseOS() {
     this.parsedResult.os = {};
 
-    const os = Utils.find(osParsersList, (_os) => {
+    const os = Utils.find(osList, (_os) => {
       if (typeof _os.test === 'function') {
         return _os.test(this);
       }
@@ -269,12 +169,8 @@ class Parser {
     return this.parsedResult.os;
   }
 
-  /**
-   * Get OS name
-   * @param {Boolean} [toLowerCase] return lower-cased value
-   * @return {String} name of the OS — macOS, Windows, Linux, etc.
-   */
-  getOSName(toLowerCase) {
+  getOSName<Lower extends boolean = false>(toLowerCase?: Lower): NameResult<OSName, Lower>;
+  getOSName(toLowerCase?: boolean) {
     const { name } = this.getOS();
 
     if (toLowerCase) {
@@ -284,18 +180,10 @@ class Parser {
     return name || '';
   }
 
-  /**
-   * Get OS version
-   * @return {String} full version with dots ('10.11.12', '5.6', etc)
-   */
   getOSVersion() {
     return this.getOS().version;
   }
 
-  /**
-   * Get parsed platform
-   * @return {{}}
-   */
   getPlatform() {
     if (this.parsedResult.platform) {
       return this.parsedResult.platform;
@@ -304,11 +192,7 @@ class Parser {
     return this.parsePlatform();
   }
 
-  /**
-   * Get platform name
-   * @param {Boolean} [toLowerCase=false]
-   * @return {*}
-   */
+  getPlatformType<Lower extends boolean = false>(toLowerCase?: Lower): NameResult<PlatformType, Lower>;
   getPlatformType(toLowerCase = false) {
     const { type } = this.getPlatform();
 
@@ -319,14 +203,10 @@ class Parser {
     return type || '';
   }
 
-  /**
-   * Get parsed platform
-   * @return {{}}
-   */
   parsePlatform() {
     this.parsedResult.platform = {};
 
-    const platform = Utils.find(platformParsersList, (_platform) => {
+    const platform = Utils.find(platformsList, (_platform) => {
       if (typeof _platform.test === 'function') {
         return _platform.test(this);
       }
@@ -345,10 +225,6 @@ class Parser {
     return this.parsedResult.platform;
   }
 
-  /**
-   * Get parsed engine
-   * @return {{}}
-   */
   getEngine() {
     if (this.parsedResult.engine) {
       return this.parsedResult.engine;
@@ -357,27 +233,18 @@ class Parser {
     return this.parseEngine();
   }
 
-  /**
-   * Get engines's name
-   * @return {String} Engines's name or an empty string
-   *
-   * @public
-   */
-  getEngineName(toLowerCase) {
+  getEngineName<Lower extends boolean = false>(toLowerCase?: Lower): NameResult<EngineName, Lower>;
+  getEngineName(toLowerCase?: boolean) {
     if (toLowerCase) {
       return String(this.getEngine().name).toLowerCase() || '';
     }
     return this.getEngine().name || '';
   }
 
-  /**
-   * Get parsed platform
-   * @return {{}}
-   */
   parseEngine() {
     this.parsedResult.engine = {};
 
-    const engine = Utils.find(enginesParsersList, (_engine) => {
+    const engine = Utils.find(enginesList, (_engine) => {
       if (typeof _engine.test === 'function') {
         return _engine.test(this);
       }
@@ -396,49 +263,29 @@ class Parser {
     return this.parsedResult.engine;
   }
 
-  /**
-   * Parse full information about the browser
-   * @returns {Parser}
-   */
-  parse() {
+  parse(): ParsedParser {
     this.parseBrowser();
     this.parseOS();
     this.parsePlatform();
     this.parseEngine();
 
-    return this;
+    return this as ParsedParser;
   }
 
-  /**
-   * Get parsed result
-   * @return {ParsedResult}
-   */
-  getResult() {
+  /** Returns a shallow copy of the sections parsed so far, initially empty for deferred parsers. */
+  getResult(): Partial<ParsedResult> {
     return Utils.assign({}, this.parsedResult);
   }
 
   /**
-   * Check if parsed browser matches certain conditions
-   *
-   * @param {Object} checkTree It's one or two layered object,
-   * which can include a platform or an OS on the first layer
-   * and should have browsers specs on the bottom-laying layer
-   *
-   * @returns {Boolean|undefined} Whether the browser satisfies the set conditions or not.
-   * Returns `undefined` when the browser is no described in the checkTree object.
-   *
-   * @example
-   * const browser = Bowser.getParser(window.navigator.userAgent);
-   * if (browser.satisfies({chrome: '>118.01.1322' }))
-   * // or with os
-   * if (browser.satisfies({windows: { chrome: '>118.01.1322' } }))
-   * // or with platforms
-   * if (browser.satisfies({desktop: { chrome: '>118.01.1322' } }))
+   * Checks OS rules first, then platform rules, then browser rules.
+   * Returns undefined if no rule applies. An array matches if any version matches.
+   * @example parser.satisfies({ desktop: { chrome: ['~120', '>=125'] } })
    */
-  satisfies(checkTree) {
-    const platformsAndOSes = {};
+  satisfies(checkTree: CheckTree): boolean | undefined {
+    const platformsAndOSes: Record<string, CheckTree> = {};
     let platformsAndOSCounter = 0;
-    const browsers = {};
+    const browsers: Record<string, VersionRule> = {};
     let browsersCounter = 0;
 
     const allDefinitions = Object.keys(checkTree);
@@ -456,7 +303,7 @@ class Parser {
 
     if (platformsAndOSCounter > 0) {
       const platformsAndOSNames = Object.keys(platformsAndOSes);
-      const OSMatchingDefinition = Utils.find(platformsAndOSNames, name => (this.isOS(name)));
+      const OSMatchingDefinition = Utils.find(platformsAndOSNames, name => (this as NameMatchers).isOS(name));
 
       if (OSMatchingDefinition) {
         const osResult = this.satisfies(platformsAndOSes[OSMatchingDefinition]);
@@ -468,7 +315,7 @@ class Parser {
 
       const platformMatchingDefinition = Utils.find(
         platformsAndOSNames,
-        name => (this.isPlatform(name)),
+        name => (this as NameMatchers).isPlatform(name),
       );
       if (platformMatchingDefinition) {
         const platformResult = this.satisfies(platformsAndOSes[platformMatchingDefinition]);
@@ -491,29 +338,17 @@ class Parser {
     return undefined;
   }
 
-  /**
-   * Check if the browser name equals the passed string
-   * @param {string} browserName The string to compare with the browser name
-   * @param [includingAlias=false] The flag showing whether alias will be included into comparison
-   * @returns {boolean}
-   */
-  isBrowser(browserName, includingAlias = false) {
+  isBrowser(browserName: string, includingAlias = false) {
     const defaultBrowserName = this.getBrowserName().toLowerCase();
     let browserNameLower = browserName.toLowerCase();
-    const alias = Utils.getBrowserTypeByAlias(browserNameLower);
 
-    if (includingAlias && alias) {
-      browserNameLower = alias.toLowerCase();
+    if (includingAlias && isBrowserAlias(browserNameLower)) {
+      browserNameLower = Utils.getBrowserTypeByAlias(browserNameLower).toLowerCase();
     }
     return browserNameLower === defaultBrowserName;
   }
 
-  /**
-   * Check if browser version equals the version or equals one of versions
-   * @param {(string|string[])} versionsOrVersion versions strings array or version string
-   * @returns {boolean}
-   */
-  compareVersions(versionsOrVersion) {
+  compareVersions(versionsOrVersion: VersionRule) {
     if (typeof versionsOrVersion === 'string') {
       return this.compareVersion(versionsOrVersion);
     }
@@ -521,8 +356,8 @@ class Parser {
     return versionsOrVersion.some(version => this.compareVersion(version));
   }
 
-  compareVersion(version) {
-    let expectedResults = [0];
+  compareVersion(version: string) {
+    let expectedResults: (number | undefined)[] = [0];
     let comparableVersion = version;
     let isLoose = false;
 
@@ -557,53 +392,33 @@ class Parser {
     ) > -1;
   }
 
-  /**
-   * Check if the OS name equals the passed string
-   * @param {string} osName The string to compare with the OS name
-   * @returns {boolean}
-   */
-  isOS(osName) {
+  isOS<Input extends string>(osName: CaseInsensitive<OSName, Input>) {
     return this.getOSName(true) === String(osName).toLowerCase();
   }
 
-  /**
-   * Check if the platform type equals the passed string
-   * @param {string} platformType The string to compare with the platform type
-   * @returns {boolean}
-   */
-  isPlatform(platformType) {
+  isPlatform<Input extends string>(platformType: CaseInsensitive<PlatformType, Input>) {
     return this.getPlatformType(true) === String(platformType).toLowerCase();
   }
 
-  /**
-   * Check if the engine name equals the passed string
-   * @param {string} engineName The string to compare with the engine name
-   * @returns {boolean}
-   */
-  isEngine(engineName) {
+  isEngine<Input extends string>(engineName: CaseInsensitive<EngineName, Input>) {
     return this.getEngineName(true) === String(engineName).toLowerCase();
   }
 
-  /**
-   * Is anything? Check if the browser is called "anything",
-   * the OS called "anything" or the platform called "anything"
-   * @param {String} anything
-   * @param [includingAlias=false] The flag showing whether alias will be included into comparison
-   * @returns {Boolean}
-   */
-  is(anything, includingAlias = false) {
-    return this.isBrowser(anything, includingAlias) || this.isOS(anything)
-      || this.isPlatform(anything);
+  /** Matches a browser, OS, or platform. Use isEngine() for engines. */
+  is(anything: string, includingAlias = false) {
+    return this.isBrowser(anything, includingAlias)
+      || (this as NameMatchers).isOS(anything)
+      || (this as NameMatchers).isPlatform(anything);
   }
 
-  /**
-   * Check if any of the given values satisfies this.is(anything)
-   * @param {String[]} anythings
-   * @returns {Boolean}
-   */
-  some(anythings = []) {
+  some(anythings: string[] = []) {
     return anythings.some(anything => this.is(anything));
   }
+}
+
+// All four sections exist once parse() has run, even for an unknown UA.
+export interface ParsedParser extends Parser {
+  getResult(): ParsedResult;
 }
 
 export default Parser;

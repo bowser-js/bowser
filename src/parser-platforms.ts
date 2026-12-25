@@ -1,3 +1,4 @@
+import type { Descriptor, PlatformDetails } from './types.js';
 import Utils from './utils.js';
 import { PLATFORMS_MAP } from './constants.js';
 
@@ -6,7 +7,7 @@ import { PLATFORMS_MAP } from './constants.js';
  * signs to detect.
  */
 
-export default [
+const platformsList: Descriptor<PlatformDetails>[] = [
   /* Googlebot */
   {
     test: [/googlebot/i],
@@ -287,7 +288,7 @@ export default [
     test: [/huawei/i],
     describe(ua) {
       const model = Utils.getFirstMatch(/(can-l01)/i, ua) && 'Nova';
-      const platform = {
+      const platform: PlatformDetails = {
         type: PLATFORMS_MAP.mobile,
         vendor: 'Huawei',
       };
@@ -401,7 +402,7 @@ export default [
     test: [/Nokia/i],
     describe(ua) {
       const model = Utils.getFirstMatch(/Nokia\s+([0-9]+(\.[0-9]+)?)/i, ua);
-      const platform = {
+      const platform: PlatformDetails = {
         type: PLATFORMS_MAP.mobile,
         vendor: 'Nokia',
       };
@@ -578,3 +579,5 @@ export default [
     },
   },
 ];
+
+export default platformsList;

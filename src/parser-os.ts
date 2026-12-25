@@ -1,7 +1,8 @@
+import type { Descriptor, OSDetails } from './types.js';
 import Utils from './utils.js';
 import { OS_MAP } from './constants.js';
 
-export default [
+const osList: Descriptor<OSDetails>[] = [
   /* Roku */
   {
     test: [/Roku\/DVP/],
@@ -47,7 +48,7 @@ export default [
       return Utils.isFirefoxOnIpad(parser.getUA());
     },
     describe(ua) {
-      const result = {
+      const result: OSDetails = {
         name: OS_MAP.iOS,
       };
       const version = Utils.getSecondMatch(/(Version\/)(\d[\d.]+)/, ua);
@@ -65,7 +66,7 @@ export default [
       const version = Utils.getFirstMatch(/mac os x (\d+(\.?_?\d+)+)/i, ua).replace(/[_\s]/g, '.');
       const versionName = Utils.getMacOSVersionName(version);
 
-      const os = {
+      const os: OSDetails = {
         name: OS_MAP.MacOS,
         version,
       };
@@ -118,7 +119,7 @@ export default [
     describe(ua) {
       const version = Utils.getFirstMatch(/android[\s/-](\d+(\.\d+)*)/i, ua);
       const versionName = Utils.getAndroidVersionName(version);
-      const os = {
+      const os: OSDetails = {
         name: OS_MAP.Android,
         version,
       };
@@ -134,7 +135,7 @@ export default [
     test: [/(web|hpw)[o0]s/i],
     describe(ua) {
       const version = Utils.getFirstMatch(/(?:web|hpw)[o0]s\/(\d+(\.\d+)*)/i, ua);
-      const os = {
+      const os: OSDetails = {
         name: OS_MAP.WebOS,
       };
 
@@ -218,3 +219,5 @@ export default [
     },
   },
 ];
+
+export default osList;

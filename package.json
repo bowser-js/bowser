@@ -2,7 +2,8 @@
   "name": "bowser",
   "description": "Lightweight browser detector",
   "files": [
-    "src",
+    "src/*.js",
+    "src/*.d.ts",
     "es5.js",
     "bundled.js",
     "bowser.mjs",
@@ -133,9 +134,12 @@
     "test": "test"
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "tsc && tsdown",
+    "typecheck": "tsc --noEmit",
     "generate-and-deploy-docs": "pnpm generate-docs && gh-pages --dist docs --dest docs",
-    "watch": "tsdown --watch",
+    "watch": "tsc && pnpm run --parallel \"/^watch:/\"",
+    "watch:types": "tsc --watch",
+    "watch:bundles": "tsdown --watch",
     "lint:check": "eslint ./src",
     "lint:fix": "eslint --fix ./src",
     "testem": "testem",
@@ -143,7 +147,7 @@
     "test:watch": "ava --watch",
     "test:package": "node test/package/smoke.cjs",
     "coverage": "nyc report --reporter=text-lcov | coveralls",
-    "generate-docs": "jsdoc -c jsdoc.json",
+    "generate-docs": "tsc && jsdoc -c jsdoc.json",
     "test:types": "node test/types/check.mjs"
   },
   "license": "MIT",

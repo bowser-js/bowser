@@ -4,7 +4,8 @@
  * MIT License | (c) Dustin Diaz 2012-2015
  * MIT License | (c) Denis Demchenko 2015-2026
  */
-import Parser from './parser.js';
+import type { ClientHints, ParsedResult } from './types.js';
+import Parser, { type ParsedParser } from './parser.js';
 import {
   BROWSER_MAP,
   ENGINE_MAP,
@@ -12,65 +13,29 @@ import {
   PLATFORMS_MAP,
 } from './constants.js';
 
-/**
- * Bowser class.
- * Keep it simple as much as it can be.
- * It's supposed to work with collections of {@link Parser} instances
- * rather then solve one-instance problems.
- * All the one-instance stuff is located in Parser class.
- *
- * @class
- * @classdesc Bowser is a static object, that provides an API to the Parsers
- * @hideconstructor
- */
+/** Creates parsers and parses user-agent strings. */
 class Bowser {
   /**
-   * Creates a {@link Parser} instance
-   *
-   * @param {String} UA UserAgent string
-   * @param {Boolean|Object} [skipParsingOrHints=false] Either a boolean to skip parsing,
-   * or a ClientHints object (navigator.userAgentData)
-   * @param {Object} [clientHints] User-Agent Client Hints data (navigator.userAgentData)
-   * @returns {Parser}
-   * @throws {Error} when UA is not a String
-   *
-   * @example
-   * const parser = Bowser.getParser(window.navigator.userAgent);
-   * const result = parser.getResult();
-   *
-   * @example
-   * // With User-Agent Client Hints
-   * const parser = Bowser.getParser(
-   *   window.navigator.userAgent,
-   *   window.navigator.userAgentData
-   * );
+   * Pass true to defer parsing until a section is requested.
+   * @example Bowser.getParser(ua, true, clientHints)
    */
-  static getParser(UA, skipParsingOrHints = false, clientHints = null) {
+  static getParser(UA: string, skipParsingOrHints?: false | ClientHints | null, clientHints?: ClientHints | null): ParsedParser;
+  static getParser(UA: string, skipParsingOrHints?: boolean | ClientHints | null, clientHints?: ClientHints | null): Parser;
+  static getParser(
+    UA: string,
+    skipParsingOrHints: boolean | ClientHints | null = false,
+    clientHints: ClientHints | null = null,
+  ) {
     if (typeof UA !== 'string') {
       throw new Error('UserAgent should be a string');
     }
     return new Parser(UA, skipParsingOrHints, clientHints);
   }
 
-  /**
-   * Creates a {@link Parser} instance and runs {@link Parser.getResult} immediately
-   *
-   * @param {String} UA UserAgent string
-   * @param {Object} [clientHints] User-Agent Client Hints data (navigator.userAgentData)
-   * @return {ParsedResult}
-   *
-   * @example
-   * const result = Bowser.parse(window.navigator.userAgent);
-   *
-   * @example
-   * // With User-Agent Client Hints
-   * const result = Bowser.parse(
-   *   window.navigator.userAgent,
-   *   window.navigator.userAgentData
-   * );
-   */
-  static parse(UA, clientHints = null) {
-    return (new Parser(UA, clientHints)).getResult();
+  /** Parses all four sections immediately. */
+  static parse(UA: string, clientHints: ClientHints | null = null): ParsedResult {
+    // Passing hints as the second argument always runs all four parsers.
+    return (new Parser(UA, clientHints)).getResult() as ParsedResult;
   }
 
   static get BROWSER_MAP() {

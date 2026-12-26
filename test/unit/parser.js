@@ -250,6 +250,41 @@ test('Parser.isBrowser should pass for non-aliased browsers', (t) => {
   t.is(focusParser.isBrowser('Focus', false), true);
 });
 
+test('is and satisfies dispatch to custom OS and platform matchers', (t) => {
+  class CustomParser extends Parser {
+    isOS(name) {
+      return name === 'customOS' || super.isOS(name);
+    }
+
+    isPlatform(name) {
+      return name === 'customPlatform' || super.isPlatform(name);
+    }
+  }
+
+  const custom = new CustomParser(UA);
+  t.true(custom.is('customOS'));
+  t.true(custom.is('customPlatform'));
+  t.true(custom.satisfies({ customOS: { opera: '>40' } }));
+  t.false(custom.satisfies({ customPlatform: { opera: '<40' } }));
+  t.true(custom.satisfies({ customOS: { opera: '>40' }, customPlatform: { opera: '<40' } }));
+});
+
+test('OS, platform and engine comparisons ignore case', (t) => {
+  t.true(parser.isOS('mAcOs'));
+  t.true(parser.isPlatform('DeSkToP'));
+  t.true(parser.isEngine('bLiNk'));
+});
+
+test('name getters preserve missing values for an unknown UA', (t) => {
+  const unknown = new Parser('unknown');
+  t.is(unknown.getOSName(), '');
+  t.is(unknown.getPlatformType(), '');
+  t.is(unknown.getEngineName(), '');
+  t.is(unknown.getOSName(true), 'undefined');
+  t.is(unknown.getPlatformType(true), 'undefined');
+  t.is(unknown.getEngineName(true), 'undefined');
+});
+
 test('Parser.isEngine should pass', (t) => {
   t.is(parser.isEngine('blink'), true);
   t.is(parser.isEngine('webkit'), false);

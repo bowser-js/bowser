@@ -16,7 +16,7 @@ Following these simple rules will really help maintain the repo! Thanks ❤️
 
 See the list in `test/acceptance/useragentstrings.yml` with example user agents and their expected `bowser` object.
 
-Whenever you add support for new browsers or notice a bug / mismatch, please update the list and check if all tests are still passing. Also, make sure to keep the list of browser aliases up-to-date in `src/constants.js`.
+Whenever you add support for new browsers or notice a bug / mismatch, please update the list and check if all tests are still passing. Also, make sure to keep the list of browser aliases up-to-date in `src/constants.ts`.
 
 For creating aliases, keep the following guidelines in mind:
  - use only lowercase letters for names
@@ -32,11 +32,18 @@ Examples:
 
 ## Testing
 
-If you'd like to contribute a change to `bowser`, modify the files in `src/`, and run the following (you'll need `node` + `npm` installed):
+Edit the TypeScript files in `src/`. The build generates the JavaScript modules and declarations alongside them. Keep the `.js` extension on relative imports and run the build before testing.
 
 ``` sh
-$ npm install
-$ npm run build #build
-$ npm test #run tests
-$ npm run lint:check #check lint rules
+$ pnpm install --frozen-lockfile
+$ pnpm lint:check
+$ pnpm build
+$ pnpm test
+$ pnpm test:types
 ```
+
+## API documentation
+
+Run `pnpm generate-docs` to generate the API reference from TypeScript and the README.
+GitHub Pages serves `docs/` from `master`. Commit regenerated pages with API changes.
+Update `build/docs.ts` when adding public exports. After building, run `pnpm test:docs` to check method coverage.

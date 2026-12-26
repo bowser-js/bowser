@@ -12,3 +12,7 @@ coverage
 # `npm pack` output, used by the package smoke test
 *.tgz
 /tarball/
+
+# TypeScript output for the published source entry points
+/src/*.js
+/src/*.d.ts

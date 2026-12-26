@@ -164,7 +164,10 @@ check('published file list is exactly what we expect', function () {
     'index.d.mts', 'index.d.ts', 'package.json',
     'src/bowser.js', 'src/constants.js', 'src/parser-browsers.js',
     'src/parser-engines.js', 'src/parser-os.js', 'src/parser-platforms.js',
-    'src/parser.js', 'src/utils.js',
+    'src/parser.js', 'src/utils.js', 'src/types.js',
+    'src/bowser.d.ts', 'src/constants.d.ts', 'src/parser-browsers.d.ts',
+    'src/parser-engines.d.ts', 'src/parser-os.d.ts', 'src/parser-platforms.d.ts',
+    'src/parser.d.ts', 'src/utils.d.ts', 'src/types.d.ts',
   ];
   assert.deepStrictEqual(actual.sort(), expected.sort());
 });

@@ -224,13 +224,13 @@ const isValidBrowser = browser.satisfies({
 Settings for any particular OS or platform has more priority and redefines settings of standalone browsers.
 Thus, you can define OS or platform specific rules and they will have more priority in the end.
 
-More of API and possibilities you will find in the `docs` folder.
+Browse the [API reference](https://bowser-js.github.io/bowser/modules.html) for all methods and types.
 
 ### Browser names for `.satisfies()`
 
 By default you are supposed to use the full browser name for `.satisfies`.
 But, there's a short way to define a browser using short aliases. The full
-list of aliases can be found in [the file](src/constants.js).
+list of aliases can be found in [the file](https://github.com/bowser-js/bowser/blob/master/src/constants.ts).
 
 ## Similar Projects
 * [Kong](https://github.com/BigBadBleuCheese/Kong) - A C# port of Bowser.
@@ -239,7 +239,7 @@ list of aliases can be found in [the file](src/constants.js).
 
 ### Code Contributors
 
-This project exists thanks to all the people who contribute. [[Contribute](.github/CONTRIBUTING.md)].
+This project exists thanks to all the people who contribute. [[Contribute](https://github.com/bowser-js/bowser/blob/master/.github/CONTRIBUTING.md)].
 <a href="https://github.com/bowser-js/bowser/graphs/contributors"><img src="https://opencollective.com/bowser/contributors.svg?width=890&button=false" /></a>
 
 ### Financial Contributors

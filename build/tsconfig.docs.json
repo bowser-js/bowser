@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["docs.ts"],
+  "typedocOptions": {
+    "name": "Bowser",
+    "basePath": "..",
+    "displayBasePath": "..",
+    "treatWarningsAsErrors": true,
+    "entryPoints": ["docs.ts"],
+    "out": "../docs",
+    "readme": "../README.md",
+    "excludePrivate": true,
+    "disableGit": true,
+    "sourceLinkTemplate": "https://github.com/bowser-js/bowser/blob/master/{path}#L{line}"
+  }
+}

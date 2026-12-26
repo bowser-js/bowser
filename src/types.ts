@@ -2,7 +2,7 @@ import type Parser from './parser.js';
 import type Utils from './utils.js';
 import type { ENGINE_MAP, OS_MAP, PLATFORMS_MAP } from './constants.js';
 
-type ValueOf<T> = T[keyof T];
+export type ValueOf<T> = T[keyof T];
 
 export type OSName = ValueOf<typeof OS_MAP>;
 export type PlatformType = ValueOf<typeof PLATFORMS_MAP>;
@@ -52,6 +52,8 @@ export interface Details {
   version?: string;
 }
 
+export type BrowserDetails = Details;
+
 export interface OSDetails extends Details {
   name?: OSName;
   versionName?: OSVersionName;
@@ -68,7 +70,7 @@ export interface PlatformDetails {
 }
 
 export interface ParsedResult {
-  browser: Details;
+  browser: BrowserDetails;
   os: OSDetails;
   platform: PlatformDetails;
   engine: EngineDetails;

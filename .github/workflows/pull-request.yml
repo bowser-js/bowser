@@ -39,8 +39,14 @@ jobs:
       - name: Run ESLint
         run: pnpm lint:check
 
+      - name: Generate API documentation
+        run: pnpm generate-docs
+
       - name: Build
         run: pnpm build
+
+      - name: Check documented methods
+        run: pnpm test:docs
 
       - name: Run tests
         run: pnpm test

@@ -41,3 +41,9 @@ $ pnpm build
 $ pnpm test
 $ pnpm test:types
 ```
+
+## API documentation
+
+Run `pnpm generate-docs` to generate the API reference from TypeScript and the README.
+GitHub Pages serves `docs/` from `master`. Commit regenerated pages with API changes.
+Update `build/docs.ts` when adding public exports. After building, run `pnpm test:docs` to check method coverage.

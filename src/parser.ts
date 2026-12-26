@@ -9,9 +9,9 @@ import Utils from './utils.js';
 import { BROWSER_MAP } from './constants.js';
 
 // Lowercase getters stringify missing fields before converting them to lowercase.
-type NameResult<Name extends string, Lower extends boolean> = Lower extends true ? Lowercase<Name> | 'undefined' : Name | '';
+export type NameResult<Name extends string, Lower extends boolean> = Lower extends true ? Lowercase<Name> | 'undefined' : Name | '';
 
-type CaseInsensitive<Name extends string, Input extends string> = Name | (Lowercase<Input> extends Lowercase<Name> ? Input : never);
+export type CaseInsensitive<Name extends string, Input extends string> = Name | (Lowercase<Input> extends Lowercase<Name> ? Input : never);
 
 // is() and satisfies() also pass custom names through to subclass overrides.
 interface NameMatchers {

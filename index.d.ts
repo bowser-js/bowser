@@ -173,8 +173,7 @@ declare namespace Bowser {
       getUA(): string;
 
       /**
-       * Is anything? Check if the browser is called "anything",
-       * the OS called "anything" or the platform called "anything"
+       * Check if the name matches the browser, OS, platform or engine
        * @param {String} anything
        * @param [includingAlias=false] The flag showing whether alias will be included into comparison
        * @returns {Boolean}

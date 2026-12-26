@@ -189,6 +189,8 @@ test('Parser.is should pass', (t) => {
   t.is(parser.is('opera'), true);
   t.is(parser.is('desktop'), true);
   t.is(parser.is('macos'), true);
+  t.is(parser.is('blink'), true);
+  t.is(parser.is('webkit'), false);
 });
 
 test('Parser.is should pass when not including aliases', (t) => {
